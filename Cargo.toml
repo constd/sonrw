@@ -1,0 +1,21 @@
+[package]
+name = "sonrw"
+version = "0.0.1"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+name = "sonrw"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = ">= 0.21.2", features = ["extension-module"] }
+pyo3-stub-gen = "0.8.2"
+symphonia = { version = "0.5.4", features = ["all", "opt-simd"] }
+tch = "0.20.0"
+ndarray = "0.16.1"
+numpy = "0.24.0"
+rubato = "0.16.2"
+lofty = "0.22.4"
+rayon = "1.10.0"
+pyo3-tch = "0.20.0"
