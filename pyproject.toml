@@ -1,0 +1,29 @@
+[build-system]
+requires = ["maturin>=1.8,<2.0", "torch>=2.6,<3.0"]
+build-backend = "maturin"
+
+[project]
+name = "sonrw"
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+]
+dynamic = ["version"]
+dependencies = ["maturin>=1.8.1", "numpy>=1.24.4", "torch"]
+
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+python-source = "python/sonrw"
+module-name = "sonrw"
+bindings = "pyo3"
+
+[dependency-groups]
+dev = [
+    "ipython>=8.12.3",
+    "pedalboard>=0.9.16",
+    "pytest>=8.3.4",
+    "soundfile>=0.13.1",
+]
