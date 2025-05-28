@@ -59,7 +59,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: install deps
-        run: uv sync --group testing
+        run: uv sync --dev
 
       - run: uv pip install -e .
         env:
@@ -95,7 +95,7 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: install deps
-        run: uv sync --group testing
+        run: uv sync --dev
 
       - run: uv pip install -e .
         env:
@@ -134,7 +134,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: install deps
-        run: uv sync --group testing
+        run: uv sync --dev
 
       - run: make build-dev
 
