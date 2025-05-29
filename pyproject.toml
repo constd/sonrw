@@ -24,6 +24,16 @@ bindings = "pyo3"
 dev = [
     "ipython>=8.12.3",
     "pedalboard>=0.9.16",
+    "pre-commit>=3.5.0",
+    "pyrefly>=0.16.2",
     "pytest>=8.3.4",
     "soundfile>=0.13.1",
+    'pytest',
+    # pytest-examples currently depends on aiohttp via black; we don't want to build it on platforms like aarch64 musllinux in CI
+    'pytest-examples; implementation_name == "cpython" and platform_machine == "x86_64"',
+    'pytest-speed',
+    'pytest-mock',
+    'pytest-pretty',
+    'pytest-run-parallel',
+    'pytest-timeout',
 ]
