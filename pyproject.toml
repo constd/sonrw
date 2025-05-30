@@ -25,7 +25,6 @@ dev = [
     "ipython>=8.12.3",
     "pedalboard>=0.9.16",
     "pre-commit>=3.5.0",
-    "pyrefly>=0.16.2",
     "pytest>=8.3.4",
     "soundfile>=0.13.1",
     'pytest',
@@ -36,4 +35,9 @@ dev = [
     'pytest-pretty',
     'pytest-run-parallel',
     'pytest-timeout',
+]
+lint = [
+   "pyrefly>=0.16.2",
+   "ruff",
+   "ty>=0.0.1a7",
 ]
