@@ -50,6 +50,8 @@ jobs:
 
       - name: install deps
         run: uv sync --dev
+        env:
+          LIBTORCH_USE_PYTORCH: 1
 
       - run: uv pip install -e .
         env:
@@ -87,6 +89,8 @@ jobs:
 
       - name: install deps
         run: uv sync --dev
+        env:
+          LIBTORCH_USE_PYTORCH: 1
 
       - run: uv pip install -e .
         env:
@@ -109,7 +113,6 @@ jobs:
       matrix:
         python-version:
           - "3.13"
-          - "pypy3.10"
 
     steps:
       - uses: actions/checkout@v4
@@ -127,6 +130,8 @@ jobs:
 
       - name: install deps
         run: uv sync --dev
+        env:
+          LIBTORCH_USE_PYTORCH: 1
 
       - run: make build-dev
 
@@ -160,6 +165,8 @@ jobs:
           uv sync --group lint
           make build-dev
           uv pip freeze
+        env:
+          LIBTORCH_USE_PYTORCH: 1
 
       - run: make lint
       - run: make pyright
