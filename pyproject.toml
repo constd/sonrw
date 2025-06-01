@@ -11,7 +11,7 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dynamic = ["version"]
-dependencies = ["maturin>=1.8.1", "numpy>=1.24.4", "torch"]
+dependencies = ["maturin>=1.8.1", "numpy>=1.24.4", "numpy", "torch"]
 
 
 [tool.maturin]
@@ -36,8 +36,4 @@ dev = [
     'pytest-run-parallel',
     'pytest-timeout',
 ]
-lint = [
-   "pyrefly>=0.16.2",
-   "ruff",
-   "ty>=0.0.1a7",
-]
+lint = ["pyrefly>=0.16.2", "ruff", "ty>=0.0.1a7"]

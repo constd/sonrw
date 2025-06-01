@@ -102,6 +102,8 @@ jobs:
       - run: uv run pytest
 
       - run: cargo test
+        env:
+          LIBTORCH_USE_PYTORCH: 1
 
   # test with a debug build as it picks up errors which optimised release builds do not
   test-debug:
