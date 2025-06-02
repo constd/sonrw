@@ -20,7 +20,7 @@ python-lint:
 
 rust-lint:
 	cargo fmt --check
-	LIBTORCH_USE_PYTORCH=1 cargo clippy -- -D warnings
+	cargo clippy -- -D warnings
 
 lint: python-lint rust-lint
 
