@@ -1,6 +1,9 @@
 .PHONY: build-dev lint pyright
 
+export LIBTORCH_USE_PYTORCH := ${LIBTORCH_USE_PYTORCH}
+
 build-dev:
+	uv sync --dev --group lint
 	uv pip install -e . --verbose --force-reinstall
 
 lint:

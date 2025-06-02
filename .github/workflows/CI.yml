@@ -125,12 +125,9 @@ jobs:
       - name: cache rust
         uses: Swatinem/rust-cache@v2
 
-      - name: install deps
-        run: uv sync --dev
+      - run: make build-dev
         env:
           LIBTORCH_USE_PYTORCH: 1
-
-      - run: make build-dev
 
       - run: uv pip freeze
       - run: uv run pytest
@@ -159,7 +156,6 @@ jobs:
 
       - name: install deps
         run: |
-          uv sync --group lint
           make build-dev
           uv pip freeze
         env:
