@@ -12,8 +12,6 @@ permissions:
   contents: read
 
 jobs:
-  # See https://github.com/PyO3/pyo3/discussions/2781
-  # tests intermittently segfault with pypy and cpython 3.7 when using `coverage run ...`, hence separate job
   test-python:
     name: test ${{ matrix.python-version }}
     strategy:
@@ -145,11 +143,6 @@ jobs:
 
       - name: cache rust
         uses: Swatinem/rust-cache@v2
-
-      # used to lint js code
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "18"
 
       - name: install uv
         uses: astral-sh/setup-uv@v6

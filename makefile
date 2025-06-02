@@ -9,7 +9,6 @@ build-dev:
 	uv sync --dev --group lint
 	uv pip install -e . --verbose --force-reinstall
 
-
 format:
 	uv run ruff check --fix $(sources)
 	uv run ruff format $(sources)
@@ -21,12 +20,12 @@ python-lint:
 
 rust-lint:
 	cargo fmt --check
-	cargo clippy -- -D warnings
+	LIBTORCH_USE_PYTORCH=1 cargo clippy -- -D warnings
 
 lint: python-lint rust-lint
 
 ty:
-	uv run ty
+	uv run ty check
 
 test:
 	uv run pytest
@@ -47,4 +46,4 @@ clean:
 	rm -f .coverage.*
 	rm -rf build
 	rm -rf perf.data*
-	rm -rf python/pydantic_core/*.so
+	rm -rf python/sonrw/*.so
