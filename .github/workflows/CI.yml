@@ -162,7 +162,7 @@ jobs:
           LIBTORCH_USE_PYTORCH: 1
 
       - run: make lint
-      - run: make pyright
+        env:
+          LIBTORCH_USE_PYTORCH: 1
 
-      - run: npm install
-      - run: npm run lint
+      - run: make pyright
