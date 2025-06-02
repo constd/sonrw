@@ -1,4 +1,7 @@
-.PHONY: build-dev lint pyright
+.DEFAULT_GOAL := all
+.PHONY: build-dev python-lint rust-lint lint ty clean test
+
+sources = python/sonrw tests
 
 export LIBTORCH_USE_PYTORCH := ${LIBTORCH_USE_PYTORCH}
 
@@ -6,14 +9,42 @@ build-dev:
 	uv sync --dev --group lint
 	uv pip install -e . --verbose --force-reinstall
 
-lint:
+
+format:
+	uv run ruff check --fix $(sources)
+	uv run ruff format $(sources)
+	cargo fmt
+
+python-lint:
 	uv run ruff check .
 	uv run ruff format --check .
+
+rust-lint:
 	cargo fmt --check
 	cargo clippy -- -D warnings
 
-pyright:
-	uv run basedpyright
+lint: python-lint rust-lint
 
-install-dev:
-	uv sync --dev
+ty:
+	uv run ty
+
+test:
+	uv run pytest
+
+all: format build-dev lint test
+
+clean:
+	rm -rf `find . -name __pycache__`
+	rm -f `find . -type f -name '*.py[co]' `
+	rm -f `find . -type f -name '*~' `
+	rm -f `find . -type f -name '.*~' `
+	rm -rf src/self_schema.py
+	rm -rf .cache
+	rm -rf htmlcov
+	rm -rf .pytest_cache
+	rm -rf *.egg-info
+	rm -f .coverage
+	rm -f .coverage.*
+	rm -rf build
+	rm -rf perf.data*
+	rm -rf python/pydantic_core/*.so
