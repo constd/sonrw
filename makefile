@@ -19,6 +19,7 @@ python-lint:
 	uv run ruff format --check .
 
 rust-lint:
+	source .venv/bin/activate
 	cargo fmt --check
 	cargo clippy -- -D warnings
 

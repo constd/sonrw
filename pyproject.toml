@@ -1,17 +1,22 @@
 [build-system]
-requires = ["maturin>=1.8,<2.0", "torch>=2.6,<3.0"]
+requires = ["maturin>=1.8,<2.0", "torch==2.7.0"]
 build-backend = "maturin"
 
 [project]
 name = "sonrw"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dynamic = ["version"]
-dependencies = ["maturin>=1.8.1", "numpy>=1.24.4", "numpy", "torch"]
+dependencies = [
+    "beartype>=0.21.0",
+    "maturin>=1.8.1",
+    "numpy>=1.24.4",
+    "torch==2.7.0",
+]
 
 
 [tool.maturin]
@@ -28,12 +33,17 @@ dev = [
     "pytest>=8.3.4",
     "soundfile>=0.13.1",
     'pytest',
-    # pytest-examples currently depends on aiohttp via black; we don't want to build it on platforms like aarch64 musllinux in CI
-    'pytest-examples; implementation_name == "cpython" and platform_machine == "x86_64"',
-    'pytest-speed',
+    'pytest-benchmark',
     'pytest-mock',
     'pytest-pretty',
     'pytest-run-parallel',
     'pytest-timeout',
 ]
-lint = ["pyrefly>=0.16.2", "ruff", "ty>=0.0.1a7"]
+lint = ["jaxtyping>=0.3.2", "pyrefly>=0.16.2", "ruff", "ty>=0.0.1a8"]
+
+[tool.ruff]
+ignore = ["F722"]
+
+[tool.pyright]
+reportMissingTypeStubs = "none"
+include = ["src/"]
