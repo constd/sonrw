@@ -19,8 +19,8 @@ python-lint:
 	uv run ruff format --check .
 
 rust-lint:
-	cargo fmt --check
-	cargo clippy -- -D warnings
+	uv run cargo fmt --check
+	uv run cargo clippy -- -D warnings
 
 lint: python-lint rust-lint
 
