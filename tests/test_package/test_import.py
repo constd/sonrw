@@ -7,16 +7,17 @@ for enhanced testing capabilities.
 """
 
 import importlib
-import importlib.util
 import sys
 
 import pytest
+from pytest_benchmark.plugin import BenchmarkFixture
+from pytest_mock import MockType
 
 
 class TestSonrwPackageImport:
     """Test class for verifying sonrw package import functionality."""
 
-    def test_should_import_sonrw_package_successfully(self):
+    def test_should_import_sonrw_package_successfully(self) -> None:
         """
         Test that the sonrw package can be imported without errors.
 
@@ -29,7 +30,7 @@ class TestSonrwPackageImport:
 
         assert sonrw is not None, "sonrw package should not be None after import"
 
-    def test_should_import_sonrw_package_using_importlib(self):
+    def test_should_import_sonrw_package_using_importlib(self) -> None:
         """
         Test that the sonrw package can be imported using importlib.
 
@@ -41,7 +42,7 @@ class TestSonrwPackageImport:
             "sonrw module should not be None when imported via importlib"
         )
 
-    def test_should_have_sonrw_package_in_sys_modules_after_import(self):
+    def test_should_have_sonrw_package_in_sys_modules_after_import(self) -> None:
         """
         Test that sonrw appears in sys.modules after successful import.
 
@@ -53,7 +54,7 @@ class TestSonrwPackageImport:
             del sys.modules["sonrw"]
 
         # Import the package
-        import sonrw  # noqa
+        import sonrw  #  noqa  #  pyright: ignore[reportUnusedImport]
 
         # Verify it's in sys.modules
         assert "sonrw" in sys.modules, (
@@ -63,18 +64,18 @@ class TestSonrwPackageImport:
             "sonrw module in sys.modules should not be None"
         )
 
-    def test_should_handle_import_failure_gracefully(self, mocker):
+    def test_should_handle_import_failure_gracefully(self, mocker: MockType) -> None:
         """
         Test graceful handling of import failures using pytest-mock.
 
         This test mocks an import failure to verify error handling behavior.
         """
         # Mock importlib.import_module to raise ImportError
-        mock_import = mocker.patch("importlib.import_module")
+        mock_import = mocker.patch("importlib.import_module")  # pyright: ignore[reportAny]
         mock_import.side_effect = ImportError("Mocked import failure")
 
         with pytest.raises(ImportError, match="Mocked import failure"):
-            importlib.import_module("sonrw")
+            _ = importlib.import_module("sonrw")
 
     @pytest.mark.skipif(
         sys.version_info < (3, 8), reason="requires python3.8 or higher"
@@ -95,7 +96,9 @@ class TestSonrwPackageImport:
 class TestSonRWPerformance:
     """Performance tests for sonrw package import."""
 
-    def test_import_performance_should_be_reasonable(self, benchmark=None):
+    def test_import_performance_should_be_reasonable(
+        self, benchmark: BenchmarkFixture | None = None
+    ) -> None:
         """
         Test that sonrw import performance is reasonable.
 

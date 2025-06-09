@@ -38,7 +38,7 @@ dev = [
     'pytest-run-parallel',
     'pytest-timeout',
 ]
-lint = ["jaxtyping>=0.3.2", "pyrefly>=0.16.2", "ruff", "ty>=0.0.1a8"]
+lint = ["jaxtyping>=0.3.2", "pyrefly>=0.18.1", "ruff", "ty>=0.0.1a8"]
 
 [tool.ruff]
 lint.ignore = ["F722"]
@@ -46,3 +46,6 @@ lint.ignore = ["F722"]
 [tool.pyright]
 reportMissingTypeStubs = "none"
 include = ["src/"]
+
+[tool.pyrefly]
+project-includes = ["python/sonrw"]
