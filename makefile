@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := all
-.PHONY: build-dev python-lint rust-lint lint ty clean test
+.PHONY: build-dev format python-lint rust-lint lint ty clean test all
 
 sources = python/sonrw tests
 
@@ -19,7 +19,6 @@ python-lint:
 	uv run ruff format --check .
 
 rust-lint:
-	source .venv/bin/activate
 	cargo fmt --check
 	cargo clippy -- -D warnings
 

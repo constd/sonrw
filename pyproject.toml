@@ -42,7 +42,7 @@ dev = [
 lint = ["jaxtyping>=0.3.2", "pyrefly>=0.16.2", "ruff", "ty>=0.0.1a8"]
 
 [tool.ruff]
-ignore = ["F722"]
+lint.ignore = ["F722"]
 
 [tool.pyright]
 reportMissingTypeStubs = "none"
