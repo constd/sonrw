@@ -6,12 +6,12 @@ sources = python/sonrw tests
 export LIBTORCH_USE_PYTORCH := ${LIBTORCH_USE_PYTORCH}
 
 build-dev:
-	uv sync --dev --group lint
+	uv sync --dev --group lint --group test --group clippy
 	uv pip install -e . --verbose --force-reinstall
 
 format:
-	uv run ruff check --fix $(sources)
-	uv run ruff format $(sources)
+	uv run ruff check --preview --fix $(sources)
+	uv run ruff format --preview  $(sources)
 	cargo fmt
 
 python-lint:
@@ -30,7 +30,7 @@ ty:
 test:
 	uv run pytest
 
-all: format build-dev lint test
+all: build-dev format lint test
 
 clean:
 	rm -rf `find . -name __pycache__`
@@ -39,6 +39,10 @@ clean:
 	rm -f `find . -type f -name '.*~' `
 	rm -rf src/self_schema.py
 	rm -rf .cache
+	rm -rf .ruff_cache
+	rm -rf .venv
+	rm -rf .benchmarks
+	rm -rf target
 	rm -rf htmlcov
 	rm -rf .pytest_cache
 	rm -rf *.egg-info
