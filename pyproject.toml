@@ -52,7 +52,6 @@ project-includes = ["python/sonrw"]
 [tool.uv]
 preview = true
 
-
 [tool.uv.sources]
 torch = [
   { index = "pytorch-cpu"},
