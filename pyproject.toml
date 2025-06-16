@@ -1,7 +1,7 @@
 [build-system]
 requires = [
     "maturin>=1.8,<2.0",
-    "torch==2.7.0",
+    "torch==2.7.1",
     "numpy>=1.24.4",
     "setuptools>=68.0.0",
 ]
@@ -37,7 +37,7 @@ test = [
     'pytest-timeout',
 ]
 lint = ["jaxtyping>=0.3.2", "pyrefly>=0.18.1", "ruff", "ty>=0.0.1a8"]
-clippy = ["torch==2.7.0", "numpy>=1.24.4", "setuptools>=68.0.0"]
+clippy = ["torch==2.7.1", "numpy>=1.24.4", "setuptools>=68.0.0"]
 
 [tool.ruff]
 lint.ignore = ["F722"]
