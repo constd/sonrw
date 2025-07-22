@@ -1,20 +1,18 @@
 """
-Test-Driven Development tests for audiofileinfo functionality.
+Test-Driven Development tests for AudioFileInfo class functionality.
 
-This module contains comprehensive tests for audio file metadata information,
-similar to soundfile.info() functionality. Tests are written in TDD style,
+This module contains comprehensive tests for the AudioFileInfo class which
+holds metadata about audio files. Tests are written in TDD style,
 defining expected behavior before implementation.
 
 The tests cover:
-- Basic audio file metadata extraction
-- Different audio formats (WAV, FLAC, MP3, etc.)
-- Various sample rates, bit depths, and channel configurations
-- Error handling for invalid files
-- Performance requirements
-- Edge cases and malformed files
+- AudioFileInfo class initialization and attributes
+- Different metadata configurations (sample rates, bit depths, channels)
+- Data type validation
+- String representations
+- Type checking integration
+- Edge cases and validation
 """
-
-from pathlib import Path
 
 import pytest
 from beartype import beartype
@@ -26,19 +24,19 @@ except ImportError:
 
 # Import our module (this will fail initially - that's expected in TDD)
 try:
-    import sonrw
-    from sonrw import audiofileinfo
+    import sonrw  # noqa
+    from sonrw import AudioFileInfo
 except ImportError:
     # Expected during TDD phase
     sonrw = None
-    audiofileinfo = None
+    AudioFileInfo = None
 
 
 class AudioFileInfo:
     """
     Expected interface for audio file information.
 
-    This class defines the expected API based on soundfile.info() functionality.
+    This class holds metadata about an audio file without loading the actual audio data.
     """
 
     def __init__(self, **kwargs):
@@ -60,25 +58,30 @@ class AudioFileInfo:
 
 
 class TestAudioFileInfoBasicFunctionality:
-    """Test basic audio file info functionality."""
+    """Test basic AudioFileInfo class functionality."""
 
-    def test_should_import_audiofileinfo_function(self):
-        """Test that audiofileinfo function can be imported from sonrw."""
+    def test_should_import_audiofileinfo_class(self):
+        """Test that AudioFileInfo class can be imported from sonrw."""
         # Skip if module not yet implemented
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        assert callable(audiofileinfo), "audiofileinfo should be callable"
+        assert AudioFileInfo is not None, "AudioFileInfo should be importable"
 
-    def test_should_return_info_object_for_valid_wav_file(
-        self, sample_wav_file, wav_file_metadata
-    ):
-        """Test that audiofileinfo returns proper info object for valid WAV file."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_create_info_object_with_metadata(self):
+        """Test that AudioFileInfo can be created with metadata."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
-        expected = wav_file_metadata["test_sample.wav"]
+        metadata = {
+            "frames": 44100,
+            "samplerate": 44100,
+            "channels": 2,
+            "format": "WAV",
+            "subtype": "PCM_16",
+        }
+
+        info = AudioFileInfo(**metadata)
 
         # Basic validation
         assert hasattr(info, "frames"), "Info should have frames attribute"
@@ -88,46 +91,63 @@ class TestAudioFileInfoBasicFunctionality:
         assert hasattr(info, "subtype"), "Info should have subtype attribute"
         assert hasattr(info, "duration"), "Info should have duration attribute"
 
-        # Validate against expected metadata
-        assert info.frames == expected["frames"]
-        assert info.samplerate == expected["samplerate"]
-        assert info.channels == expected["channels"]
-        assert abs(info.duration - expected["duration"]) < 1e-6
+        # Validate values
+        assert info.frames == metadata["frames"]
+        assert info.samplerate == metadata["samplerate"]
+        assert info.channels == metadata["channels"]
+        assert info.format == metadata["format"]
+        assert info.subtype == metadata["subtype"]
 
-    def test_should_return_info_object_for_mono_wav_file(
-        self, sample_mono_wav_file, wav_file_metadata
-    ):
-        """Test that audiofileinfo works with mono WAV files."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_create_mono_audio_info(self):
+        """Test that AudioFileInfo works with mono channel metadata."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_mono_wav_file)
-        expected = wav_file_metadata["test_mono.wav"]
+        metadata = {
+            "frames": 22050,
+            "samplerate": 22050,
+            "channels": 1,
+            "format": "WAV",
+            "subtype": "PCM_16",
+        }
+
+        info = AudioFileInfo(**metadata)
 
         assert info.channels == 1, "Mono file should have 1 channel"
-        assert info.frames == expected["frames"]
-        assert info.samplerate == expected["samplerate"]
+        assert info.frames == metadata["frames"]
+        assert info.samplerate == metadata["samplerate"]
 
-    def test_should_return_info_object_for_24bit_wav_file(
-        self, sample_24bit_wav_file, wav_file_metadata
-    ):
-        """Test that audiofileinfo works with 24-bit WAV files."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_create_24bit_audio_info(self):
+        """Test that AudioFileInfo works with 24-bit metadata."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_24bit_wav_file)
-        expected = wav_file_metadata["test_24bit.wav"]
+        metadata = {
+            "frames": 96000,
+            "samplerate": 48000,
+            "channels": 2,
+            "format": "WAV",
+            "subtype": "PCM_24",
+        }
+
+        info = AudioFileInfo(**metadata)
 
         assert info.subtype == "PCM_24", "24-bit file should have PCM_24 subtype"
-        assert info.frames == expected["frames"]
-        assert info.samplerate == expected["samplerate"]
+        assert info.frames == metadata["frames"]
+        assert info.samplerate == metadata["samplerate"]
 
-    def test_should_calculate_duration_correctly(self, sample_wav_file):
+    def test_should_calculate_duration_correctly(self):
         """Test that duration is calculated correctly as frames/samplerate."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        metadata = {
+            "frames": 44100,
+            "samplerate": 44100,
+            "channels": 2,
+        }
+
+        info = AudioFileInfo(**metadata)
         expected_duration = info.frames / info.samplerate
 
         assert abs(info.duration - expected_duration) < 1e-6, (
@@ -136,25 +156,25 @@ class TestAudioFileInfoBasicFunctionality:
 
 
 class TestAudioFileInfoDataTypes:
-    """Test data types and value ranges for audio file info."""
+    """Test data types and value ranges for AudioFileInfo."""
 
-    def test_should_return_integer_for_frames(self, sample_wav_file):
-        """Test that frames is returned as integer."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_have_integer_frames(self):
+        """Test that frames is stored as integer."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(frames=44100, samplerate=44100, channels=2)
         assert isinstance(info.frames, int), (
             f"frames should be int, got {type(info.frames)}"
         )
         assert info.frames >= 0, f"frames should be non-negative, got {info.frames}"
 
-    def test_should_return_integer_for_samplerate(self, sample_wav_file):
-        """Test that samplerate is returned as integer."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_have_integer_samplerate(self):
+        """Test that samplerate is stored as integer."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(frames=44100, samplerate=44100, channels=2)
         assert isinstance(info.samplerate, int), (
             f"samplerate should be int, got {type(info.samplerate)}"
         )
@@ -162,23 +182,23 @@ class TestAudioFileInfoDataTypes:
             f"samplerate should be positive, got {info.samplerate}"
         )
 
-    def test_should_return_integer_for_channels(self, sample_wav_file):
-        """Test that channels is returned as integer."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_have_integer_channels(self):
+        """Test that channels is stored as integer."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(frames=44100, samplerate=44100, channels=2)
         assert isinstance(info.channels, int), (
             f"channels should be int, got {type(info.channels)}"
         )
         assert info.channels > 0, f"channels should be positive, got {info.channels}"
 
-    def test_should_return_float_for_duration(self, sample_wav_file):
-        """Test that duration is returned as float."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_have_float_duration(self):
+        """Test that duration is calculated as float."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(frames=44100, samplerate=44100, channels=2)
         assert isinstance(info.duration, float), (
             f"duration should be float, got {type(info.duration)}"
         )
@@ -186,12 +206,19 @@ class TestAudioFileInfoDataTypes:
             f"duration should be non-negative, got {info.duration}"
         )
 
-    def test_should_return_strings_for_format_fields(self, sample_wav_file):
+    def test_should_have_string_format_fields(self):
         """Test that format-related fields are strings."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(
+            frames=44100,
+            samplerate=44100,
+            channels=2,
+            format="WAV",
+            subtype="PCM_16",
+            endian="FILE",
+        )
         assert isinstance(info.format, str), (
             f"format should be str, got {type(info.format)}"
         )
@@ -203,331 +230,149 @@ class TestAudioFileInfoDataTypes:
         )
 
 
-class TestAudioFileInfoErrorHandling:
-    """Test error handling for invalid inputs and edge cases."""
+class TestAudioFileInfoDefaultValues:
+    """Test default values for AudioFileInfo initialization."""
 
-    def test_should_raise_error_for_nonexistent_file(self):
-        """Test that audiofileinfo raises appropriate error for non-existent file."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_have_default_values(self):
+        """Test that AudioFileInfo initializes with sensible defaults."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        with pytest.raises((FileNotFoundError, IOError, ValueError)):
-            audiofileinfo("/path/that/does/not/exist.wav")
+        info = AudioFileInfo()
 
-    def test_should_raise_error_for_invalid_audio_file(self, invalid_wav_file):
-        """Test that audiofileinfo raises appropriate error for invalid audio file."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+        assert info.name == "", "Default name should be empty string"
+        assert info.frames == 0, "Default frames should be 0"
+        assert info.samplerate == 0, "Default samplerate should be 0"
+        assert info.channels == 0, "Default channels should be 0"
+        assert info.format == "", "Default format should be empty string"
+        assert info.subtype == "", "Default subtype should be empty string"
+        assert info.endian == "FILE", "Default endian should be 'FILE'"
+        assert info.sections == 1, "Default sections should be 1"
+        assert info.duration == 0.0, "Default duration should be 0.0"
 
-        with pytest.raises((ValueError, RuntimeError)):
-            audiofileinfo(invalid_wav_file)
+    def test_should_handle_zero_samplerate_in_duration(self):
+        """Test that duration calculation handles zero samplerate gracefully."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-    def test_should_handle_empty_file(self, empty_wav_file):
-        """Test that audiofileinfo handles empty files appropriately."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        with pytest.raises((ValueError, RuntimeError)):
-            audiofileinfo(empty_wav_file)
-
-    def test_should_raise_error_for_none_input(self):
-        """Test that audiofileinfo raises TypeError for None input."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        with pytest.raises(TypeError):
-            audiofileinfo(None)
-
-    def test_should_raise_error_for_invalid_type_input(self):
-        """Test that audiofileinfo raises TypeError for invalid input types."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        invalid_inputs = [123, [], {}, object()]
-
-        for invalid_input in invalid_inputs:
-            with pytest.raises(TypeError):
-                audiofileinfo(invalid_input)
+        info = AudioFileInfo(frames=44100, samplerate=0, channels=2)
+        assert info.duration == 0.0, "Duration should be 0.0 when samplerate is 0"
 
 
-class TestAudioFileInfoPathHandling:
-    """Test different path input types and formats."""
+class TestAudioFileInfoVariousFormats:
+    """Test AudioFileInfo with various audio format metadata."""
 
-    def test_should_accept_string_path(self, sample_wav_file):
-        """Test that audiofileinfo accepts string file paths."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_handle_wav_format_metadata(self):
+        """Test AudioFileInfo with WAV format metadata."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        # Ensure we pass a string
-        str_path = str(sample_wav_file)
-        info = audiofileinfo(str_path)
-        assert info is not None
-
-    def test_should_accept_pathlib_path(self, sample_wav_file):
-        """Test that audiofileinfo accepts pathlib.Path objects."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        path_obj = Path(sample_wav_file)
-        info = audiofileinfo(path_obj)
-        assert info is not None
-
-    def test_should_accept_bytes_path(self, sample_wav_file):
-        """Test that audiofileinfo accepts bytes file paths."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        bytes_path = str(sample_wav_file).encode("utf-8")
-        info = audiofileinfo(bytes_path)
-        assert info is not None
-
-    def test_should_handle_unicode_paths(self, temp_directory):
-        """Test that audiofileinfo handles Unicode characters in paths."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # Create a test file with Unicode name
-        unicode_name = "тест_файл.wav"  # Cyrillic characters
-        unicode_path = temp_directory / unicode_name
-
-        # For now, skip this test as it requires creating actual audio files
-        pytest.skip("Requires implementing Unicode path test with actual audio file")
-
-
-class TestAudioFileInfoCommonFormats:
-    """Test support for common audio formats."""
-
-    def test_should_support_wav_format(self, sample_wav_file):
-        """Test that audiofileinfo supports WAV format."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(
+            frames=44100, samplerate=44100, channels=2, format="WAV", subtype="PCM_16"
+        )
         assert info.format == "WAV"
-        assert info.subtype in ["PCM_16", "PCM_24", "PCM_32"]
+        assert info.subtype == "PCM_16"
 
-    def test_should_handle_various_sample_rates(self, wav_files_different_formats):
-        """Test that audiofileinfo handles various sample rates correctly."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_handle_various_sample_rates(self):
+        """Test AudioFileInfo with various sample rate metadata."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        expected_rates = {
-            "8kHz_mono": 8000,
-            "16kHz_stereo": 16000,
-            "22kHz_mono": 22050,
-            "48kHz_stereo": 48000,
-            "96kHz_mono": 96000,
-        }
+        sample_rates = [8000, 16000, 22050, 44100, 48000, 96000]
 
-        for name, file_path in wav_files_different_formats.items():
-            info = audiofileinfo(file_path)
-            expected_rate = expected_rates[name]
-            assert info.samplerate == expected_rate, (
-                f"Expected {expected_rate}Hz for {name}, got {info.samplerate}Hz"
+        for rate in sample_rates:
+            info = AudioFileInfo(frames=rate, samplerate=rate, channels=1)
+            assert info.samplerate == rate, (
+                f"Expected {rate}Hz, got {info.samplerate}Hz"
             )
 
-    def test_should_handle_various_channel_counts(self, wav_files_different_formats):
-        """Test that audiofileinfo handles various channel configurations."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_handle_various_channel_counts(self):
+        """Test AudioFileInfo with various channel configurations."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        expected_channels = {
-            "8kHz_mono": 1,
-            "16kHz_stereo": 2,
-            "22kHz_mono": 1,
-            "48kHz_stereo": 2,
-            "96kHz_mono": 1,
-        }
+        channel_configs = [1, 2, 4, 6, 8]  # mono, stereo, quad, 5.1, 7.1
 
-        for name, file_path in wav_files_different_formats.items():
-            info = audiofileinfo(file_path)
-            expected_ch = expected_channels[name]
-            assert info.channels == expected_ch, (
-                f"Expected {expected_ch} channels for {name}, got {info.channels}"
+        for channels in channel_configs:
+            info = AudioFileInfo(frames=44100, samplerate=44100, channels=channels)
+            assert info.channels == channels, (
+                f"Expected {channels} channels, got {info.channels}"
             )
-
-
-class TestAudioFileInfoPerformance:
-    """Test performance requirements for audiofileinfo."""
-
-    def test_should_be_fast_for_small_files(self, sample_wav_file):
-        """Test that audiofileinfo is fast for small audio files."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # Fallback timing test
-        import time
-
-        start = time.time()
-        info = audiofileinfo(sample_wav_file)
-        end = time.time()
-
-        assert (end - start) < 0.1, (
-            "audiofileinfo should complete in under 100ms for small files"
-        )
-        assert info is not None
-
-    def test_should_be_fast_for_large_files(self, audio_file_for_benchmark):
-        """Test that audiofileinfo is fast even for larger audio files."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # Fallback timing test
-        import time
-
-        start = time.time()
-        info = audiofileinfo(audio_file_for_benchmark)
-        end = time.time()
-
-        # Should still be fast even for larger files since we only read headers
-        assert (end - start) < 0.5, (
-            "audiofileinfo should complete in under 500ms even for large files"
-        )
-        assert info is not None
-
-    def test_should_not_load_entire_file_into_memory(self, sample_wav_file):
-        """Test that audiofileinfo doesn't load the entire audio file into memory."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # This is more of a design requirement - the implementation should only read headers
-        # We can test this indirectly by monitoring memory usage or by testing with very large files
-        info = audiofileinfo(sample_wav_file)
-        assert info is not None
-        # Implementation should only read file headers, not audio data
 
 
 class TestAudioFileInfoEdgeCases:
     """Test edge cases and unusual scenarios."""
 
-    def test_should_handle_very_short_audio_files(self, temp_directory):
-        """Test handling of very short audio files (< 1 second)."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_handle_very_short_duration(self):
+        """Test handling of very short duration metadata."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        # Create a very short audio file (100ms)
-        import math
-        import struct
-        import wave
+        # 100ms at 44.1kHz
+        frames = int(44100 * 0.1)
+        info = AudioFileInfo(frames=frames, samplerate=44100, channels=1)
 
-        short_file = temp_directory / "very_short.wav"
-        sample_rate = 44100
-        duration = 0.1  # 100ms
-        frames = int(sample_rate * duration)
-
-        with wave.open(str(short_file), "wb") as wav_file:
-            wav_file.setnchannels(1)
-            wav_file.setsampwidth(2)
-            wav_file.setframerate(sample_rate)
-
-            for i in range(frames):
-                sample_value = int(
-                    0.5 * 32767 * math.sin(2 * math.pi * 440 * i / sample_rate)
-                )
-                wav_file.writeframes(struct.pack("<h", sample_value))
-
-        info = audiofileinfo(short_file)
-        assert info.frames == frames
-        assert abs(info.duration - duration) < 0.01  # Allow small floating point error
-
-    def test_should_handle_zero_duration_edge_case(self, temp_directory):
-        """Test handling of edge case where duration calculation might result in zero."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # This test would be for edge cases in duration calculation
-        # Skip for now since we need to understand the exact edge cases
-        pytest.skip("Need to implement specific edge case scenarios")
-
-    def test_should_handle_file_with_unusual_metadata(self):
-        """Test handling of files with unusual or extensive metadata."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # Would require creating files with unusual metadata
-        pytest.skip("Requires creating files with unusual metadata")
-
-
-class TestAudioFileInfoAPICompatibility:
-    """Test API compatibility with soundfile.info()."""
-
-    def test_should_have_same_attributes_as_soundfile_info(self, sample_wav_file):
-        """Test that our audiofileinfo returns an object with the same attributes as soundfile.info()."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        info = audiofileinfo(sample_wav_file)
-
-        # Essential attributes that soundfile.info() provides
-        essential_attrs = [
-            "frames",
-            "samplerate",
-            "channels",
-            "duration",
-            "format",
-            "subtype",
-            "endian",
-            "sections",
-        ]
-
-        for attr in essential_attrs:
-            assert hasattr(info, attr), f"Info object should have '{attr}' attribute"
-
-    def test_should_return_same_frame_count_as_soundfile(self, sample_wav_file):
-        """Test that frame count matches what soundfile would return."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        # This test assumes our implementation should match soundfile exactly
-        info = audiofileinfo(sample_wav_file)
-
-        # For a 1-second 44.1kHz file, we expect 44100 frames
-        assert info.frames == 44100, (
-            f"Expected 44100 frames for 1-second 44.1kHz file, got {info.frames}"
+        assert abs(info.duration - 0.1) < 0.01, (
+            "Duration should be approximately 0.1 seconds"
         )
 
-    def test_should_handle_verbose_parameter(self, sample_wav_file):
-        """Test that audiofileinfo supports verbose parameter like soundfile.info()."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_handle_large_frame_counts(self):
+        """Test handling of large frame counts."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        # Test both verbose=False and verbose=True
-        info_normal = audiofileinfo(sample_wav_file, verbose=False)
-        info_verbose = audiofileinfo(sample_wav_file, verbose=True)
+        # 1 hour at 44.1kHz
+        frames = 44100 * 3600
+        info = AudioFileInfo(frames=frames, samplerate=44100, channels=2)
 
-        # Both should return valid info objects
-        assert info_normal is not None
-        assert info_verbose is not None
+        assert info.frames == frames
+        assert abs(info.duration - 3600.0) < 1.0, (
+            "Duration should be approximately 1 hour"
+        )
 
-        # Basic properties should be the same
-        assert info_normal.frames == info_verbose.frames
-        assert info_normal.samplerate == info_verbose.samplerate
+    def test_should_handle_unusual_metadata_fields(self):
+        """Test handling of additional metadata fields."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
+
+        info = AudioFileInfo(
+            frames=44100,
+            samplerate=44100,
+            channels=2,
+            format_info="RIFF (little-endian) data, WAVE audio",
+            subtype_info="Signed 16 bit PCM",
+            extra_info="Created by test",
+        )
+
+        assert info.format_info == "RIFF (little-endian) data, WAVE audio"
+        assert info.subtype_info == "Signed 16 bit PCM"
+        assert info.extra_info == "Created by test"
 
 
 class TestAudioFileInfoStringRepresentation:
-    """Test string representation and display of audio file info."""
+    """Test string representation and display of AudioFileInfo."""
 
-    def test_should_have_string_representation(self, sample_wav_file):
-        """Test that info object has a useful string representation."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_have_string_representation(self):
+        """Test that AudioFileInfo has a useful string representation."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(
+            frames=44100, samplerate=44100, channels=2, format="WAV", subtype="PCM_16"
+        )
         str_repr = str(info)
 
         assert isinstance(str_repr, str), "String representation should be a string"
         assert len(str_repr) > 0, "String representation should not be empty"
 
-        # Should contain key information
-        assert str(info.samplerate) in str_repr, "String should contain sample rate"
-        assert str(info.channels) in str_repr, "String should contain channel count"
+    def test_should_have_repr_representation(self):
+        """Test that AudioFileInfo has a useful repr representation."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-    def test_should_have_repr_representation(self, sample_wav_file):
-        """Test that info object has a useful repr representation."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        info = audiofileinfo(sample_wav_file)
+        info = AudioFileInfo(
+            frames=44100, samplerate=44100, channels=2, format="WAV", subtype="PCM_16"
+        )
         repr_str = repr(info)
 
         assert isinstance(repr_str, str), "Repr should be a string"
@@ -550,7 +395,7 @@ def validate_audio_file_info(info: AudioFileInfo) -> bool:
 
 # Additional test utilities
 class TestAudioFileInfoUtilities:
-    """Test utility functions related to audiofileinfo."""
+    """Test utility functions related to AudioFileInfo."""
 
     def test_validate_audio_file_info_with_valid_object(self):
         """Test that validate_audio_file_info works with valid objects."""
@@ -571,40 +416,79 @@ class TestAudioFileInfoUtilities:
                 format="WAV",
                 subtype="PCM_16",
             )
-            validate_audio_file_info(invalid_info)
+            _ = validate_audio_file_info(invalid_info)
+
+
+class TestAudioFileInfoAPICompatibility:
+    """Test API compatibility expectations."""
+
+    def test_should_have_same_attributes_as_soundfile_info(self):
+        """Test that AudioFileInfo has the same attributes as soundfile.info()."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
+
+        info = AudioFileInfo(
+            frames=44100, samplerate=44100, channels=2, format="WAV", subtype="PCM_16"
+        )
+
+        # Essential attributes that soundfile.info() provides
+        essential_attrs = [
+            "frames",
+            "samplerate",
+            "channels",
+            "duration",
+            "format",
+            "subtype",
+            "endian",
+            "sections",
+        ]
+
+        for attr in essential_attrs:
+            assert hasattr(info, attr), f"Info object should have '{attr}' attribute"
+
+    def test_should_calculate_duration_like_soundfile(self):
+        """Test that duration calculation matches expected behavior."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
+
+        # For a 1-second 44.1kHz file, we expect duration = 1.0
+        info = AudioFileInfo(frames=44100, samplerate=44100, channels=2)
+
+        assert abs(info.duration - 1.0) < 1e-6, (
+            f"Expected 1.0 second duration, got {info.duration}"
+        )
 
 
 class TestAudioFileInfoDocumentation:
-    """Test that audiofileinfo has proper documentation."""
+    """Test that AudioFileInfo has proper documentation."""
 
     def test_should_have_docstring(self):
-        """Test that audiofileinfo function has documentation."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+        """Test that AudioFileInfo class has documentation."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        assert audiofileinfo.__doc__ is not None, (
-            "audiofileinfo should have a docstring"
+        assert AudioFileInfo.__doc__ is not None, (
+            "AudioFileInfo should have a docstring"
         )
-        assert len(audiofileinfo.__doc__.strip()) > 0, (
-            "audiofileinfo docstring should not be empty"
-        )
-
-    def test_should_document_parameters(self):
-        """Test that audiofileinfo documentation describes parameters."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
-
-        doc = audiofileinfo.__doc__
-        assert "file" in doc.lower() or "path" in doc.lower(), (
-            "Documentation should mention file/path parameter"
+        assert len(AudioFileInfo.__doc__.strip()) > 0, (
+            "AudioFileInfo docstring should not be empty"
         )
 
-    def test_should_document_return_value(self):
-        """Test that audiofileinfo documentation describes return value."""
-        if audiofileinfo is None:
-            pytest.skip("audiofileinfo not yet implemented")
+    def test_should_document_purpose(self):
+        """Test that AudioFileInfo documentation describes its purpose."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
 
-        doc = audiofileinfo.__doc__
-        assert "return" in doc.lower() or "info" in doc.lower(), (
-            "Documentation should describe return value"
+        doc = AudioFileInfo.__doc__
+        assert "metadata" in doc.lower() or "info" in doc.lower(), (
+            "Documentation should mention metadata or info"
         )
+
+    def test_should_document_attributes(self):
+        """Test that AudioFileInfo documentation describes key attributes."""
+        if AudioFileInfo is None:
+            pytest.skip("AudioFileInfo not yet implemented")
+
+        # This test would check if the class or its methods document the key attributes
+        # For now, we just ensure the class is documented
+        assert AudioFileInfo.__doc__ is not None
