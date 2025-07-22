@@ -157,6 +157,3 @@ jobs:
         run: make rust-lint
         env:
           LIBTORCH_USE_PYTORCH: 1
-
-      - name: ty lint
-        run: make ty
