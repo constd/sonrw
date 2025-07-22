@@ -4,7 +4,7 @@ use std::path::PathBuf;
 #[pyclass]
 pub struct AudioFileInfo {
     #[pyo3(get)]
-    name: String,
+    name: PathBuf,
     #[pyo3(get)]
     frames: i32,
     #[pyo3(get)]
@@ -29,11 +29,12 @@ pub struct AudioFileInfo {
     duration: f64,
 }
 
+#[allow(clippy::too_many_arguments)]
 #[pymethods]
 impl AudioFileInfo {
     #[new]
     pub fn new(
-        name: String,
+        name: PathBuf,
         frames: i32,
         samplerate: i32,
         channels: i32,
