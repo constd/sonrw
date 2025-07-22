@@ -1,6 +1,9 @@
 use pyo3::prelude::*;
 
+mod audiofileinfo;
+
 #[pymodule]
-fn sonrw(_m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn sonrw(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<audiofileinfo::AudioFileInfo>()?;
     Ok(())
 }
