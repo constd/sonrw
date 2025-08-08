@@ -37,7 +37,7 @@ test = [
     'pytest-timeout',
     "pytest-cov>=6.2.1",
 ]
-lint = ["jaxtyping>=0.3.2", "pyrefly>=0.25.0", "ruff", "ty>=0.0.1a15"]
+lint = ["jaxtyping>=0.3.2", "pyrefly>=0.25.0", "ruff", "ty>=0.0.1a16"]
 clippy = ["torch==2.7.0", "numpy>=1.24.4", "setuptools>=68.0.0"]
 
 [tool.ruff]

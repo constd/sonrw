@@ -1,4 +1,5 @@
 use pyo3::prelude::*;
+<<<<<<< HEAD
 use pyo3_stub_gen::derive::gen_stub_pyclass;
 use pyo3_stub_gen::derive::gen_stub_pymethods;
 use std::path::PathBuf;
