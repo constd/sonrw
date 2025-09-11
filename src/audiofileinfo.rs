@@ -1,78 +1,69 @@
 use pyo3::prelude::*;
+
+use pyo3_stub_gen::derive::gen_stub_pyclass;
+use pyo3_stub_gen::derive::gen_stub_pymethods;
 use std::path::PathBuf;
 
+#[gen_stub_pyclass]
 #[pyclass]
 pub struct AudioFileInfo {
-    #[pyo3(get)]
+    #[pyo3(get, set)]
     name: PathBuf,
     #[pyo3(get)]
-    frames: i32,
+    frames: Option<i32>,
     #[pyo3(get)]
-    samplerate: i32,
+    samplerate: Option<i32>,
     #[pyo3(get)]
-    channels: i32,
+    channels: Option<i32>,
     #[pyo3(get)]
-    format: String,
+    format: Option<String>,
     #[pyo3(get)]
-    subtype: String,
+    subtype: Option<String>,
     #[pyo3(get)]
-    endian: String,
+    endian: Option<String>,
     #[pyo3(get)]
-    format_info: String,
+    format_info: Option<String>,
     #[pyo3(get)]
-    subtype_info: String,
+    subtype_info: Option<String>,
     #[pyo3(get)]
-    sections: i32,
+    sections: Option<i32>,
     #[pyo3(get)]
-    extra_info: String,
+    extra_info: Option<String>,
     #[pyo3(get)]
-    duration: f64,
+    duration: Option<f64>,
 }
 
-#[allow(clippy::too_many_arguments)]
+#[gen_stub_pymethods]
 #[pymethods]
 impl AudioFileInfo {
     #[new]
-    pub fn new(
-        name: PathBuf,
-        frames: i32,
-        samplerate: i32,
-        channels: i32,
-        format: String,
-        subtype: String,
-        endian: String,
-        format_info: String,
-        subtype_info: String,
-        sections: i32,
-        extra_info: String,
-        duration: f64,
-    ) -> Self {
+    pub fn new(name: PathBuf) -> Self {
         AudioFileInfo {
             name,
-            frames,
-            samplerate,
-            channels,
-            format,
-            subtype,
-            endian,
-            format_info,
-            subtype_info,
-            sections,
-            extra_info,
-            duration,
+            frames: None,
+            samplerate: None,
+            channels: None,
+            format: None,
+            subtype: None,
+            endian: None,
+            format_info: None,
+            subtype_info: None,
+            sections: None,
+            extra_info: None,
+            duration: None,
         }
     }
 
     fn __str__(&self) -> String {
         format!(
-            "<AudioFileInfo: frames={}, samplerate={}, channels={}, duration={}>",
+            "<AudioFileInfo: frames={:#?}, samplerate={:#?}, channels={:#?}, duration={:#?}>",
             self.frames, self.samplerate, self.channels, self.duration
         )
     }
 
     fn __repr__(&self) -> String {
         format!(
-            "AudioFileInfo(frames={}, samplerate={}, channels={}, format='{}', duration={})",
+            "AudioFileInfo(frames={:#?}, samplerate={:#?}, channels={:#?}, format='{:#?}', duration={:#?})",
             self.frames, self.samplerate, self.channels, self.format, self.duration
         )
     }
